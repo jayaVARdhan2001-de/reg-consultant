@@ -1,0 +1,104 @@
+{
+  "theme": "dark",
+  "app_archetype": "clinical_enterprise_precision",
+  "color_palette": {
+    "background": "#090D14",
+    "surface": "#0F172A",
+    "surface_secondary": "#151F34",
+    "surface_border": "#1E2D4A",
+    "text_primary": "#F8FAFC",
+    "text_secondary": "#94A3B8",
+    "text_muted": "#64748B",
+    "accent_primary": "#0EA5E9",
+    "accent_primary_hover": "#38BDF8",
+    "accent_secondary": "#6366F1",
+    "status_success": "#10B981",
+    "status_warning": "#F59E0B",
+    "status_danger": "#EF4444",
+    "status_info": "#0284C7"
+  },
+  "typography": {
+    "heading_font": "Plus Jakarta Sans, sans-serif",
+    "body_font": "IBM Plex Sans, -apple-system, sans-serif",
+    "code_font": "JetBrains Mono, monospace",
+    "scale": {
+      "h1": "text-3xl sm:text-4xl font-bold tracking-tight text-slate-100",
+      "h2": "text-2xl sm:text-3xl font-semibold tracking-tight text-slate-100",
+      "h3": "text-xl sm:text-2xl font-semibold text-slate-100",
+      "h4": "text-base sm:text-lg font-medium text-slate-200",
+      "body": "text-sm text-slate-300 leading-relaxed",
+      "caption": "text-xs text-slate-400 font-mono tracking-wide uppercase"
+    }
+  },
+  "agents_architecture": {
+    "orchestrator": {
+      "id": "orchestrator",
+      "name": "Nexus Orchestrator",
+      "role": "Central routing, autonomous delegation, multi-agent dependency mapping, synthesis"
+    },
+    "specialists": [
+      {
+        "id": "strategy_agent",
+        "name": "Strategy & Filing Agent",
+        "scope": "Target market entry, fast-track / breakthrough eligibility, filing risk analysis",
+        "badge_color": "bg-indigo-500/20 text-indigo-300 border-indigo-500/40"
+      },
+      {
+        "id": "dossier_agent",
+        "name": "CTD / eCTD Dossier Agent",
+        "scope": "Module 1-5 structural validation, country dossier adaptation (FDA 21 CFR, EMA, PMDA)",
+        "badge_color": "bg-sky-500/20 text-sky-300 border-sky-500/40"
+      },
+      {
+        "id": "query_agent",
+        "name": "Query & Deficiency Response Agent",
+        "scope": "HA deficiency drafting, local affiliate communication, client commitment tracking",
+        "badge_color": "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+      },
+      {
+        "id": "labeling_agent",
+        "name": "SmPC, PIL & Labelling Agent",
+        "scope": "QRD template conformity, Black Box / CCDS delta, country-specific leaflet generation",
+        "badge_color": "bg-amber-500/20 text-amber-300 border-amber-500/40"
+      },
+      {
+        "id": "tracker_agent",
+        "name": "Pathway & Tracker Agent",
+        "scope": "CP / DCP / MRP / NDA / IND pathways, regulatory milestones, statutory clock stops",
+        "badge_color": "bg-blue-500/20 text-blue-300 border-blue-500/40"
+      },
+      {
+        "id": "comms_agent",
+        "name": "Cross-Functional Comms Agent",
+        "scope": "CMC, Clinical, Medical, Supply Chain alignment memo generation & briefing packets",
+        "badge_color": "bg-purple-500/20 text-purple-300 border-purple-500/40"
+      },
+      {
+        "id": "rag_review_agent",
+        "name": "Vector RAG Dossier Review Agent",
+        "scope": "Semantic chunk retrieval, 21 CFR / ICH compliance audits, citation verification",
+        "badge_color": "bg-rose-500/20 text-rose-300 border-rose-500/40"
+      }
+    ]
+  },
+  "layout_patterns": {
+    "navigation": "Fixed sidebar on desktop with subtle inner border, top header with live project selector, HA authority indicator (FDA / EMA / MHRA / PMDA / Health Canada) and system status",
+    "surface_treatment": "Tactical minimalism. Dark slate background (#090D14) with card surfaces (#0F172A), 1px solid borders (slate-800/80), no blurry pastel gradients, tight data density",
+    "agent_chat": "Side-by-side or split pane: interactive agent reasoning stream on the left, structured deliverable preview & self-learning feedback panel (Rate, Approve, Reject with comment) on the right",
+    "tracker_view": "Multi-mode submission matrix: Kanban stage view and Table view with statutory clocks, agency response countdowns, and cross-functional task owner badges"
+  },
+  "image_urls": {
+    "auth_hero": "https://images.unsplash.com/photo-1581093577421-f561a654a353?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAxODF8MHwxfHNlYXJjaHwyfHxwaGFybWFjZXV0aWNhbCUyMGxhYm9yYXRvcnklMjByZXNlYXJjaCUyMHNjaWVudGlzdHxlbnwwfHx8fDE3OTYwNDgwODV8MA&ixlib=rb-4.1.0&q=85",
+    "lab_microscope": "https://images.unsplash.com/photo-1582719471384-894fbb16e074?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAxODF8MHwxfHNlYXJjaHw0fHxwaGFybWFjZXV0aWNhbCUyMGxhYm9yYXRvcnklMjByZXNlYXJjaCUyMHNjaWVudGlzdHxlbnwwfHx8fDE3OTYwNDgwODV8MA&ixlib=rb-4.1.0&q=85",
+    "pipette_tubes": "https://images.unsplash.com/photo-1614935151651-0bea6508db6b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAxODF8MHwxfHNlYXJjaHwxfHxwaGFybWFjZXV0aWNhbCUyMGxhYm9yYXRvcnklMjByZXNlYXJjaCUyMHNjaWVudGlzdHxlbnwwfHx8fDE3OTYwNDgwODV8MA&ixlib=rb-4.1.0&q=85"
+  },
+  "instructions_to_main_agent": [
+    "Use JavaScript (.js and .jsx), never TypeScript (.tsx) files.",
+    "Implement comprehensive mock data and interactive flows for all 7 specialist agents plus the main Orchestrator agent.",
+    "Provide self-learning feedback mechanisms (Rate 1-5 stars, Approve/Commit to Knowledge Graph, Reject with corrective guidance) that immediately update the Learning Memory store.",
+    "Include a Vector RAG Dossier Review tool where users can upload or inspect uploaded documents, run semantic audits, and see inline citation snippets with confidence scores.",
+    "Ensure every interactive element has explicit data-testid attributes (e.g. data-testid='agent-chat-send-btn', data-testid='approve-output-btn').",
+    "Keep navigation clearly structured with tabs: Executive Dashboard, Orchestrator Hub, Specialist Agents, Submissions Tracker, Document & RAG Knowledge Base, and Continuous Learning Memory.",
+    "Prevent completely transparent backgrounds on dropdowns, modals, and sticky headers."
+  ]
+}
