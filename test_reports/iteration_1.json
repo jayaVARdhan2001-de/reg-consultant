@@ -1,0 +1,43 @@
+{
+  "summary": "Iteration 1: full backend (pytest, 18 tests incl. 3 real LLM runs: labelling x2 + orchestrator) and frontend (Playwright, Clerk ticket sign-in, 1 real LLM run on Comms agent) testing of RegulAI. All requested features work end-to-end: auth 401s, project/submission CRUD + per-user isolation, stage history, TXT/DOCX/PDF upload -> chunks, download, soft-delete removes chunks, RAG ranked search, specialist SSE (start/delta/done), orchestrator SSE (start/status/plan/agent_delta/agent_done/delta/done, 1-4 delegations), feedback -> exemplar+guidance learning, learnings_applied>0 on next run, manual rules add/delete, dashboard stats. UI: dashboard, all 7 nav items, project dialog with authority chips, header active-project select, tracker table+kanban, KB upload+semantic search, agent chat streaming, approve with comment, star rating, Learning Memory page add/delete rule. One backend integrity bug found (submission PUT does not re-validate project_id).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/submissions/{sid}", "issue": "project_id in body is not re-validated with _own_project(); a user can move their submission to another user's (or a non-existent) project id -> orphaned submission that still counts in dashboard and is not deleted when the original project is deleted. Reproduced in tests/test_pdf_and_cleanup_check.py::test_submission_put_revalidates_project (returns 200, expected 404)."},
+      {"endpoint": "DELETE /api/projects/{pid}", "issue": "Only deletes submissions; project-scoped documents/chunks and conversations remain with a dangling project_id (KB table shows a scope for a project that no longer exists; chunks still retrievable)."},
+      {"endpoint": "POST /api/messages/{id}/feedback", "issue": "Re-submitting a comment creates duplicate guidance rules (no de-dup, unlike exemplars)."},
+      {"endpoint": "rag.chunk_text", "issue": "Character-based chunking splits mid-word (search results show chunks starting 'stem master file...', 'gilance system...'); consider word/sentence boundary chunking."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Tracker submission dialog", "issues": ["Submission date / Target date use native browser date picker (input type=date) instead of shadcn Calendar/Popover - inconsistent with dark theme"]},
+      {"screen": "Agent workspace", "issues": ["Sonner toast (bottom-right) overlaps the chat send button/input area for several seconds after feedback"]},
+      {"screen": "Learning Memory", "issues": ["Exemplar preview shows raw markdown (e.g. '**Subject:**') instead of rendered/stripped text"]},
+      {"screen": "Header", "issues": ["Active project selection not restored in a fresh browser session (defaults to 'No project (general)') - fine if intended (localStorage)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_regulai_api.py", "/app/backend/tests/test_pdf_and_cleanup_check.py", "/app/backend/tests/clerk_ticket.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "In update_submission call await _own_project(body.project_id, uid) before $set",
+    "On project delete also soft-delete project documents + delete their chunks (and optionally conversations), or block delete",
+    "Replace native date inputs in Tracker SubForm with shadcn Calendar date picker",
+    "Optional: de-dup guidance on repeated feedback; word-boundary chunking; move toaster to top-right or offset above composer"
+  ],
+  "critical_code_review_comments": [
+    "server.py update_submission: missing ownership check of new project_id (integrity/IDOR-lite)",
+    "server.py retrieve(): loads up to 8000 chunks per query and re-fits TF-IDF each request - fine for MVP, will not scale; consider persistent embeddings/vector index",
+    "server.py learning_context increments applied_count even when the run later fails",
+    "server.py 629 lines - approaching 700-line limit; consider splitting routes (projects/submissions/documents/agents) into routers"
+  ],
+  "updated_files": ["/app/backend/tests/test_regulai_api.py", "/app/backend/tests/test_pdf_and_cleanup_check.py", "/app/backend/tests/clerk_ticket.py", "/app/backend/tests/cleanup_iteration1.py"],
+  "success_rate": {"backend": "94% (17/18; 1 failing = submission PUT project re-validation)", "frontend": "100% of requested flows"},
+  "test_credentials": "Used /app/memory/test_credentials.md user ra.tester+clerk_test@example.com; second isolation user ra.tester2+clerk_test@example.com (created in Clerk dev by token script).",
+  "seed_data_creation": "None persisted. All TEST_ records (projects, submissions, docs, conversations, learnings) deleted by id; dashboard back to main agent's baseline (1 project, 1 submission, 1 doc, 2 learnings).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && pytest tests/test_regulai_api.py (uses real LLM: ~70s, 3 runs). UI sign-in: python tests/clerk_ticket.py -> paste ticket into playwright script (browser sandbox cannot read local files), then window.Clerk.client.signIn.create({strategy:'ticket',ticket}) + setActive. Suggestion-button click not exercised (to save LLM credits), but suggestions render (2 for comms).",
+  "rca of the issue": "update_submission only filters by sid+user_id and $sets the whole body including project_id without calling _own_project. Repro: create project A (user A), project B (user B), submission in A, PUT with project_id=B -> 200. Fix: validate ownership of body.project_id in PUT."
+}

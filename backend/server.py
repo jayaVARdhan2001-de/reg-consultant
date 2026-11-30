@@ -225,7 +225,10 @@ async def update_project(pid: str, body: ProjectIn, user: dict = Depends(require
 async def delete_project(pid: str, user: dict = Depends(require_user)):
     if (await db.projects.delete_one({"id": pid, "user_id": user["user_id"]})).deleted_count == 0:
         raise HTTPException(404, "Not found")
-    await db.submissions.delete_many({"project_id": pid, "user_id": user["user_id"]})
+    uid = user["user_id"]
+    await db.submissions.delete_many({"project_id": pid, "user_id": uid})
+    await db.documents.update_many({"project_id": pid, "user_id": uid}, {"$set": {"is_deleted": True}})
+    await db.chunks.delete_many({"project_id": pid, "user_id": uid})
     return {"ok": True}
 
 
@@ -256,6 +259,7 @@ async def update_submission(sid: str, body: SubmissionIn, user: dict = Depends(r
     cur = await db.submissions.find_one({"id": sid, "user_id": user["user_id"]}, {"_id": 0})
     if not cur:
         raise HTTPException(404, "Not found")
+    await _own_project(body.project_id, user["user_id"])
     update = {"$set": body.model_dump()}
     if body.stage != cur.get("stage"):
         update["$push"] = {"history": {"stage": body.stage, "at": now()}}
@@ -398,7 +402,8 @@ async def feedback(mid: str, body: FeedbackIn, user: dict = Depends(require_user
         await db.learnings.delete_many({"message_id": mid, "type": "exemplar", "user_id": uid})
         created.append({**base, "id": new_id(), "type": "exemplar", "prompt": msg.get("prompt", ""),
                         "content": msg["content"], "rating": body.rating, "source": "approved output"})
-    if body.comment.strip():
+    if body.comment.strip() and not await db.learnings.find_one(
+            {"user_id": uid, "agent_id": msg["agent_id"], "type": "guidance", "text": body.comment.strip()}):
         created.append({**base, "id": new_id(), "type": "guidance", "text": body.comment.strip(),
                         "source": "rejection" if body.status == "rejected" else "feedback"})
     if created:

@@ -23,7 +23,7 @@ const LearnItem = ({ l, onDelete }) => {
       {ex ? (
         <div className="mt-2">
           <p className="text-xs text-slate-400"><span className="text-slate-500">Request:</span> {l.prompt}</p>
-          <p className="text-xs text-slate-300 mt-1.5 line-clamp-3 whitespace-pre-wrap">{l.content}</p>
+          <p className="text-xs text-slate-300 mt-1.5 line-clamp-3 whitespace-pre-wrap">{l.content.replace(/[#*_`>|]/g, "").replace(/-{3,}/g, "")}</p>
         </div>
       ) : <p className="mt-2 text-sm text-slate-300">{l.text}</p>}
     </div>

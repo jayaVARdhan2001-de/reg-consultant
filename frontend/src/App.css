@@ -38,5 +38,7 @@
 .md th, .md td { border: 1px solid #1E2D4A; padding: 0.45em 0.6em; vertical-align: top; }
 .md hr { border-color: #1E2D4A; margin: 1em 0; }
 
+input[type="date"] { color-scheme: dark; }
+
 .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
 .scroll-thin::-webkit-scrollbar-thumb { background: #1E2D4A; border-radius: 3px; }

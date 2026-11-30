@@ -18,12 +18,23 @@ def extract_text(data: bytes, ext: str) -> str:
 
 
 def chunk_text(text: str, size: int = 1200, overlap: int = 200) -> list[str]:
-    text = " ".join(text.split())
-    chunks, start = [], 0
-    while start < len(text):
-        chunks.append(text[start:start + size])
-        start += size - overlap
-    return [c for c in chunks if c.strip()]
+    words = text.split()
+    chunks, cur, length = [], [], 0
+    for w in words:
+        cur.append(w)
+        length += len(w) + 1
+        if length >= size:
+            chunks.append(" ".join(cur))
+            tail, tl = [], 0
+            for t in reversed(cur):
+                if tl >= overlap:
+                    break
+                tail.insert(0, t)
+                tl += len(t) + 1
+            cur, length = tail, tl
+    if cur and (not chunks or length > overlap + 5):
+        chunks.append(" ".join(cur))
+    return chunks
 
 
 def rank(query: str, chunks: list[dict], k: int = 6) -> list[dict]:

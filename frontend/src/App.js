@@ -41,7 +41,7 @@ function App() {
           </Routes>
         </ClerkAuthProvider>
       </BrowserRouter>
-      <Toaster theme="dark" position="bottom-right" />
+      <Toaster theme="dark" position="top-right" />
     </div>
   );
 }
